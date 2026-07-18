@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YakuLoop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash-overlay" id="splashOverlay">
+  <div class="splash-logo"><span class="drop"></span>YakuLoop</div>
+  <div class="splash-sub">Tu reciclaje, tu recompensa</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<div class="onboard-overlay" id="onboardOverlay">
+  <div class="onboard-card">
+    <div class="onboard-logo"><span class="drop"></span>YakuLoop</div>
+    <div class="onboard-sub">Tu reciclaje, tu recompensa. Crea tu cuenta para empezar a ganar puntos por cada residuo que clasifiques bien.</div>
+
+    <div class="onboard-field">
+      <label>Tu nombre</label>
+      <input type="text" id="onboardNombre" placeholder="Ej. María Fernández" maxlength="40">
+    </div>
+    <div class="onboard-field">
+      <label>Correo (Gmail u otro)</label>
+      <input type="email" id="onboardEmail" placeholder="tucorreo@gmail.com" maxlength="60">
+    </div>
+    <div class="onboard-field">
+      <label>Distrito en Lima</label>
+      <select id="onboardDistrito">
+        <option value="" disabled selected>Selecciona tu distrito</option>
+        <option>Ancón</option>
+        <option>Ate</option>
+        <option>Barranco</option>
+        <option>Breña</option>
+        <option>Carabayllo</option>
+        <option>Chaclacayo</option>
+        <option>Chorrillos</option>
+        <option>Cieneguilla</option>
+        <option>Comas</option>
+        <option>El Agustino</option>
+        <option>Independencia</option>
+        <option>Jesús María</option>
+        <option>La Molina</option>
+        <option>La Victoria</option>
+        <option>Lima (Cercado)</option>
+        <option>Lince</option>
+        <option>Los Olivos</option>
+        <option>Lurigancho-Chosica</option>
+        <option>Lurín</option>
+        <option>Magdalena del Mar</option>
+        <option>Miraflores</option>
+        <option>Pachacámac</option>
+        <option>Pucusana</option>
+        <option>Pueblo Libre</option>
+        <option>Puente Piedra</option>
+        <option>Punta Hermosa</option>
+        <option>Punta Negra</option>
+        <option>Rímac</option>
+        <option>San Bartolo</option>
+        <option>San Borja</option>
+        <option>San Isidro</option>
+        <option>San Juan de Lurigancho</option>
+        <option>San Juan de Miraflores</option>
+        <option>San Luis</option>
+        <option>San Martín de Porres</option>
+        <option>San Miguel</option>
+        <option>Santa Anita</option>
+        <option>Santa María del Mar</option>
+        <option>Santa Rosa</option>
+        <option>Santiago de Surco</option>
+        <option>Surquillo</option>
+        <option>Villa El Salvador</option>
+        <option>Villa María del Triunfo</option>
+      </select>
+    </div>
+    <div class="onboard-err" id="onboardErr"></div>
+    <button class="onboard-btn" onclick="crearCuenta()">Crear mi cuenta</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div>
+<div class="phone">
+  <div class="statusbar"></div>
+
+  <div class="app-header">
+    <div class="brand-row">
+      <div>
+        <div class="brand"><span class="drop"></span>YakuLoop</div>
+        <div class="greet" id="greetText">Hola 👋</div>
+      </div>
+      <div class="bell" onclick="mostrarToast('No tienes notificaciones nuevas')">🔔</div>
+    </div>
+    <div class="impact-strip">
+      <div class="impact-pill"><div class="num" id="kgStat">0.0</div><div class="lbl">kg reciclados</div></div>
+      <div class="impact-pill"><div class="num" id="ptsStat">0</div><div class="lbl">puntos</div></div>
+      <div class="impact-pill"><div class="num" id="co2Stat">0.0</div><div class="lbl">kg CO₂ evitado</div></div>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- ===================== PAGE: INICIO ===================== -->
+    <div class="page active" id="page-inicio">
+
+      <div class="eyebrow">Reto de la semana</div>
+      <div class="reto-card" id="retoCard">
+        <div class="reto-titulo" id="retoTitulo">Carga un reto...</div>
+        <div class="reto-desc" id="retoDesc"></div>
+        <div class="reto-progreso-track">
+          <div class="reto-progreso-fill" id="retoFill" style="width:0%"></div>
+        </div>
+        <div class="reto-meta" id="retoMeta"></div>
+      </div>
+
+      <div class="eyebrow">Escaneo inteligente</div>
+      <div class="scanner-zone" id="scannerZone">
+        <div class="scan-circle" id="scanCircle" onclick="document.getElementById('fileInput').click()">
+          <div class="scan-ring"></div>
+          <span id="scanIcon">📷</span>
+        </div>
+        <div class="scan-label" id="scanLabel">Escanea tu residuo</div>
+        <div class="scan-sub" id="scanSub">Toca para tomar o subir una foto · la IA responde en segundos</div>
+        <input type="file" id="fileInput" class="file-input" accept="image/*" capture="environment">
+      </div>
+
+      <div class="loading-row" id="loadingRow">
+        <span>Analizando con IA</span>
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+
+      <div class="error-card" id="errorCard"></div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-top">
+          <img id="resultThumb" class="result-thumb" src="" alt="residuo">
+          <div>
+            <div class="result-cat" id="resultCat">—</div>
+            <div class="result-title" id="resultTitle">—</div>
+            <div class="result-desc" id="resultDesc">—</div>
+          </div>
+        </div>
+        <div class="result-meta">
+          <div class="meta-row"><span class="ico">🗑️</span><span id="resultBin">—</span></div>
+          <div class="meta-row"><span class="ico">📍</span><span id="resultPoint">—</span></div>
+        </div>
+        <div class="reflection" id="resultReflection">—</div>
+
+        <!-- SLIDER DE PESO -->
+        <div style="background:var(--cream); border-radius:12px; padding:12px 14px; margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12.5px; font-weight:700; color:var(--green-deep);">⚖️ Peso aproximado</span>
+            <span style="font-size:13px; font-weight:700; color:var(--green-deep);" id="pesoDisplay">0.1 kg</span>
+          </div>
+          <input type="range" id="pesoSlider" min="0.05" max="5" step="0.05" value="0.1"
+            oninput="actualizarPesoSlider(this.value)"
+            style="width:100%; accent-color:var(--green-deep);">
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--ink-soft); margin-top:4px;">
+            <span>50g</span><span>500g</span><span>1kg</span><span>2kg</span><span>5kg</span>
+          </div>
+        </div>
+
+        <div class="points-burst" style="margin-top:12px;">
+          <span>+ Puntos por este residuo</span>
+          <span class="big" id="resultPoints">+0</span>
+        </div>
+        <button class="confirm-btn" id="btnConfirmar" onclick="intentarConfirmar()">Confirmar depósito y sumar puntos</button>
+      </div>
+
+      <div class="eyebrow">Tu progreso</div>
+      <div class="level-card">
+        <div class="level-top">
+          <span class="level-name" id="levelName">Nivel 1 · Reciclador novato</span>
+          <span class="level-pts" id="levelPts">0 / 100</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="levelBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="eyebrow">Recompensas disponibles</div>
+      <div class="rewards-row" id="rewardsRowInicio"></div>
+
+    </div>
+
+    <!-- ===================== PAGE: MAPA ===================== -->
+    <div class="page" id="page-mapa">
+      <div class="eyebrow">Puntos de acopio cercanos</div>
+
+      <!-- Mapa real con Google Maps -->
+      <div style="border-radius:20px; overflow:hidden; margin-bottom:10px; border:1px solid var(--line); position:relative;">
+        <iframe id="mapaIframe"
+          width="100%" height="280"
+          style="border:0; display:block;"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+          src="about:blank">
+        </iframe>
+        <div id="mapaPlaceholder" style="position:absolute; inset:0; background:linear-gradient(135deg,#E8FAF5,#DCEFE6); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+          <div style="font-size:32px;">🗺️</div>
+          <div style="font-size:13px; font-weight:700; color:var(--green-deep);">Activa tu ubicación</div>
+          <div style="font-size:11.5px; color:var(--ink-soft); text-align:center; padding:0 20px;">Para ver el mapa real necesitas permitir el acceso a tu ubicación</div>
+          <button onclick="activarGPS()" style="margin-top:6px; background:var(--green-deep); color:white; border:none; border-radius:12px; padding:10px 20px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">
+            📍 Activar ubicación
+          </button>
+        </div>
+      </div>
+      <div id="gpsStatus" style="font-size:11.5px; color:var(--ink-soft); text-align:center; margin-bottom:14px;">Activando ubicación...</div>
+
+      <div class="eyebrow">Lista de puntos</div>
+      <div class="point-list-item" onclick="abrirRuta(0)">
+        <div class="ico-box">♻️</div>
+        <div style="flex:1;">
+          <div class="pname" id="nombrePunto1">Punto de acopio cercano</div>
+          <div class="pdist" id="distPunto1">Calculando distancia...</div>
+        </div>
+        <span style="color:var(--green-mid); font-weight:700; font-size:12px;">Ir →</span>
+      </div>
+      <div class="point-list-item" onclick="abrirRuta(1)">
+        <div class="ico-box">♻️</div>
+        <div style="flex:1;">
+          <div class="pname" id="nombrePunto2">Punto de acopio cercano</div>
+          <div class="pdist" id="distPunto2">Calculando distancia...</div>
+        </div>
+        <span style="color:var(--green-mid); font-weight:700; font-size:12px;">Ir →</span>
+      </div>
+      <div class="point-list-item" onclick="abrirRuta(2)">
+        <div class="ico-box">🏪</div>
+        <div style="flex:1;">
+          <div class="pname" id="nombrePunto3">Bodega aliada cercana</div>
+          <div class="pdist" id="distPunto3">Calculando distancia...</div>
+        </div>
+        <span style="color:var(--green-mid); font-weight:700; font-size:12px;">Ir →</span>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: CHAT ===================== -->
+    <div class="page" id="page-chat">
+      <div style="padding:16px 18px 8px; border-bottom:1px solid var(--line);">
+        <div class="eyebrow" style="margin-bottom:2px;">Asistente IA</div>
+        <div style="font-size:12px; color:var(--ink-soft);">Pregúntame sobre reciclaje en Lima 🌱</div>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button class="chat-sug" onclick="enviarSugerencia('¿Dónde reciclo pilas?')">¿Dónde reciclo pilas?</button>
+        <button class="chat-sug" onclick="enviarSugerencia('¿Qué hago con aceite usado?')">¿Aceite usado?</button>
+        <button class="chat-sug" onclick="enviarSugerencia('¿Cómo reciclo correctamente el plástico?')">¿Cómo reciclo plástico?</button>
+        <button class="chat-sug" onclick="enviarSugerencia('¿Qué residuos no se pueden reciclar?')">¿Qué no se recicla?</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Pregunta sobre reciclaje..." onkeydown="if(event.key==='Enter') enviarChat()">
+        <button class="chat-send" onclick="enviarChat()">➤</button>
+      </div>
+    </div>
+
+    <!-- ===================== PAGE: IMPACTO ===================== -->
+    <div class="page" id="page-impacto">
+      <div class="impact-hero">
+        <div class="big-num" id="impactoCo2">0.0 kg</div>
+        <div class="big-lbl">de CO₂ que evitaste liberar</div>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-card"><div class="ic-num" id="impactoKg">0.0 kg</div><div class="ic-lbl">total reciclado</div></div>
+        <div class="impact-card"><div class="ic-num" id="impactoArboles">0</div><div class="ic-lbl">árboles protegidos (equiv.)</div></div>
+      </div>
+
+      <div class="eyebrow">Materiales reciclados</div>
+      <div class="level-card">
+        <div class="material-row">
+          <span class="mname">Plástico</span>
+          <div class="material-bar-track"><div class="material-bar-fill" id="matPlastico" style="width:60%; background:#2DD4BF;"></div></div>
+          <span class="mval" id="matPlasticoVal">7.0 kg</span>
+        </div>
+        <div class="material-row">
+          <span class="mname">Cartón</span>
+          <div class="material-bar-track"><div class="material-bar-fill" id="matCarton" style="width:30%; background:#F59E0B;"></div></div>
+          <span class="mval" id="matCartonVal">3.5 kg</span>
+        </div>
+        <div class="material-row">
+          <span class="mname">Vidrio</span>
+          <div class="material-bar-track"><div class="material-bar-fill" id="matVidrio" style="width:14%; background:#7C9CB0;"></div></div>
+          <span class="mval" id="matVidrioVal">1.5 kg</span>
+        </div>
+        <div class="material-row">
+          <span class="mname">Otros</span>
+          <div class="material-bar-track"><div class="material-bar-fill" id="matOtros" style="width:5%; background:#9CA3AF;"></div></div>
+          <span class="mval" id="matOtrosVal">0.5 kg</span>
+        </div>
+      </div>
+
+      <div class="eyebrow">Tu semana</div>
+      <div class="level-card" style="padding-bottom:8px;">
+        <div id="graficoSemanal" style="display:flex; align-items:flex-end; gap:8px; height:90px; padding-top:8px;"></div>
+      </div>
+
+      <div class="eyebrow">Tu frase de hoy</div>
+      <div class="reflection" id="fraseImpactoDelDia" style="margin-bottom:10px;">"Cada kg de plástico reciclado evita 1.5 kg de CO2 que se habría liberado al producir plástico nuevo."</div>
+      <div style="font-size:10.5px; color:var(--ink-soft); margin-bottom:18px;">Cálculo basado en factores de emisión del modelo WARM (EPA) por tipo de material.</div>
+
+      <div class="eyebrow">Ranking de tu distrito</div>
+      <div id="rankingList" style="margin-bottom:18px;"></div>
+    </div>
+
+    <!-- ===================== PAGE: PERFIL ===================== -->
+    <div class="page" id="page-perfil">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="perfilAvatar">A</div>
+        <div class="profile-name" id="perfilNombre">Ana Torres</div>
+        <div style="font-size:11.5px; color:var(--ink-soft); margin-top:1px;" id="perfilEmail"></div>
+        <div class="profile-sub" id="perfilNivel" style="margin-top:6px;">Nivel 1 · Reciclador novato</div>
+        <div class="badge-row" id="perfilBadges">
+          <span class="badge">🌱 Recién empezando</span>
+        </div>
+      </div>
+
+      <div class="eyebrow">Resumen</div>
+      <div class="impact-grid">
+        <div class="impact-card"><div class="ic-num" id="perfilPuntos">0</div><div class="ic-lbl">puntos totales</div></div>
+        <div class="impact-card"><div class="ic-num" id="perfilKg">0.0 kg</div><div class="ic-lbl">reciclados</div></div>
+      </div>
+
+      <div class="eyebrow">Mis escaneos recientes</div>
+      <div id="historialEscaneos" style="margin-bottom:18px;">
+        <div style="font-size:12.5px; color:var(--ink-soft); text-align:center; padding:14px; background:white; border-radius:14px; border:1px solid var(--line);">
+          Aún no has escaneado ningún residuo
+        </div>
+      </div>
+
+      <div class="eyebrow">Recompensas canjeadas</div>
+      <div id="historialCanjes" style="margin-bottom:18px;">
+        <div style="font-size:12.5px; color:var(--ink-soft); text-align:center; padding:14px; background:white; border-radius:14px; border:1px solid var(--line);" id="historialVacio">
+          Aún no has canjeado ninguna recompensa
+        </div>
+      </div>
+
+      <div class="eyebrow">Ajustes</div>
+      <div class="settings-item">
+        <span class="left">🔔 Notificaciones</span>
+        <label style="position:relative; display:inline-block; width:42px; height:24px;">
+          <input type="checkbox" id="toggleNotif" onchange="toggleNotificaciones()" style="opacity:0; width:0; height:0;">
+          <span id="toggleSlider" style="position:absolute; cursor:pointer; inset:0; background:var(--line); border-radius:24px; transition:0.2s;"></span>
+          <span id="toggleKnob" style="position:absolute; height:18px; width:18px; left:3px; bottom:3px; background:white; border-radius:50%; transition:0.2s;"></span>
+        </label>
+      </div>
+      <div class="settings-item" onclick="confirmarCerrarSesion()">
+        <span class="left">🚪 Cerrar sesión</span>
+        <span>›</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" data-page="inicio" onclick="irAPagina('inicio')"><span class="nav-ico">🏠</span>Inicio</button>
+    <button class="nav-item" data-page="mapa" onclick="irAPagina('mapa')"><span class="nav-ico">📍</span>Mapa</button>
+    <button class="nav-item" data-page="chat" onclick="irAPagina('chat')"><span class="nav-ico">🤖</span>Asistente</button>
+    <button class="nav-item" data-page="impacto" onclick="irAPagina('impacto')"><span class="nav-ico">📊</span>Impacto</button>
+    <button class="nav-item" data-page="perfil" onclick="irAPagina('perfil')"><span class="nav-ico">👤</span>Perfil</button>
+  </div>
+</div>
+<div class="credit">Prototipo YakuLoop · QuipuSoft 2026</div>
+</div>
+
+<script>
+let totalPoints = 0;
+let totalKg = 0;
+
+// Ocultar splash después de la animación
+setTimeout(() => {
+  const splash = document.getElementById('splashOverlay');
+  if(splash) splash.style.display = 'none';
+}, 2800);
+
+// ---------- RETO SEMANAL ----------
+const RETOS = [
+  { titulo:'Recicla 3 plásticos esta semana', desc:'Ayuda a reducir la contaminación plástica en Lima', meta:3, tipo:'Plástico', pts:80 },
+  { titulo:'Clasifica 2 cartones', desc:'El cartón reciclado ahorra agua y energía', meta:2, tipo:'Papel/Cartón', pts:60 },
+  { titulo:'Deposita 1 residuo de vidrio', desc:'El vidrio es 100% reciclable infinitas veces', meta:1, tipo:'Vidrio', pts:50 },
+  { titulo:'Escanea 5 residuos esta semana', desc:'Conviértete en un experto en clasificación', meta:5, tipo:'cualquiera', pts:100 },
+];
+let retoActual = null;
+let retoProgreso = 0;
+
+function iniciarReto(){
+  const semana = Math.floor(Date.now() / (1000 * 60 * 60 * 24 * 7));
+  retoActual = RETOS[semana % RETOS.length];
+  retoProgreso = parseInt(localStorage.getItem('yakuloop_reto_prog') || '0');
+  renderReto();
+}
+
+function renderReto(){
+  if(!retoActual) return;
+  const pct = Math.min(100, (retoProgreso / retoActual.meta) * 100);
+  const completado = retoProgreso >= retoActual.meta;
+  document.getElementById('retoTitulo').textContent = (completado ? '✅ ' : '') + retoActual.titulo;
+  document.getElementById('retoDesc').textContent = retoActual.desc;
+  document.getElementById('retoFill').style.width = pct + '%';
+  document.getElementById('retoMeta').textContent = completado
+    ? `¡Completado! +${retoActual.pts} pts extra ganados`
+    : `${retoProgreso} / ${retoActual.meta} · +${retoActual.pts} pts al completar`;
+}
+
+function actualizarProgresoReto(categoria){
+  if(!retoActual || retoProgreso >= retoActual.meta) return;
+  if(retoActual.tipo === 'cualquiera' || categoria.includes(retoActual.tipo)){
+    retoProgreso++;
+    localStorage.setItem('yakuloop_reto_prog', retoProgreso.toString());
+    if(retoProgreso >= retoActual.meta){
+      totalPoints += retoActual.pts;
+      document.getElementById('ptsStat').textContent = totalPoints.toFixed(0);
+      mostrarToast(`🎯 ¡Reto completado! +${retoActual.pts} pts extra`);
+      lanzarConfeti();
+    }
+    renderReto();
+  }
+}
+
+// ---------- CHAT CON IA REAL ----------
+let chatHistorial = [];
+let chatCargando = false;
+
+function mensajeBienvenidaChat(){
+  const msgs = document.getElementById('chatMsgs');
+  if(!msgs || msgs.children.length > 0) return;
+  agregarBurbuja('in', '¡Hola! Soy el asistente de YakuLoop 🌱 Puedo ayudarte con dudas sobre reciclaje en Lima: qué reciclar, dónde llevarlo, cómo preparar los residuos y más. ¿En qué te ayudo?');
+}
+
+function agregarBurbuja(tipo, texto){
+  const msgs = document.getElementById('chatMsgs');
+  const burbuja = document.createElement('div');
+  burbuja.className = tipo === 'in' ? 'chat-bubble-in' : 'chat-bubble-out';
+  burbuja.textContent = texto;
+  msgs.appendChild(burbuja);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function mostrarTyping(){
+  const msgs = document.getElementById('chatMsgs');
+  const typing = document.createElement('div');
+  typing.className = 'chat-typing';
+  typing.id = 'chatTyping';
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function quitarTyping(){
+  const el = document.getElementById('chatTyping');
+  if(el) el.remove();
+}
+
+async function enviarChat(){
+  const input = document.getElementById('chatInput');
+  const texto = input.value.trim();
+  if(!texto || chatCargando) return;
+  input.value = '';
+  enviarMensajeChat(texto);
+}
+
+function enviarSugerencia(texto){
+  document.getElementById('chatSuggestions').style.display = 'none';
+  enviarMensajeChat(texto);
+}
+
+async function enviarMensajeChat(texto){
+  if(chatCargando) return;
+  chatCargando = true;
+
+  agregarBurbuja('out', texto);
+  chatHistorial.push({ role: 'user', content: texto });
+  mostrarTyping();
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 300,
+        system: `Eres el asistente ambiental de YakuLoop, una app de reciclaje para Lima, Perú. 
+Respondes preguntas sobre reciclaje doméstico de forma clara, breve y amigable.
+Conoces los puntos de acopio reales en Lima (Parque Reducto Miraflores, Real Plaza Salaverry, Mega Plaza Independencia, San Isidro, etc.).
+Adaptas tu tono: simple y directo para adultos, amigable para todos.
+Máximo 3 oraciones por respuesta. Sin listas largas. En español peruano natural.
+Si el usuario es ${userNombre || 'el usuario'} de ${userDistrito || 'Lima'}, personaliza tu respuesta si es relevante.`,
+        messages: chatHistorial
+      })
+    });
+
+    const data = await response.json();
+    quitarTyping();
+
+    if(data.error) throw new Error(data.error.message);
+
+    const respuesta = data.content[0].text;
+    chatHistorial.push({ role: 'assistant', content: respuesta });
+    agregarBurbuja('in', respuesta);
+
+  }catch(err){
+    quitarTyping();
+    agregarBurbuja('in', 'Ups, tuve un problema para responder. Intenta de nuevo en un momento.');
+    console.error(err);
+  }finally{
+    chatCargando = false;
+  }
+}
+let totalCo2 = 0;
+let canjes = [];
+let kgPorDiaSemana = [0, 0, 0, 0, 0, 0, 0]; // domingo a sábado
+let rachaActual = 0;
+let ultimaFechaEscaneo = null;
+let historialEscaneosList = []; // historial de escaneos confirmados
+let userNombre = '';
+let userEmail = '';
+let userDistrito = '';
+let userLat = null;
+let userLng = null;
+let distanciaUsuario = '—';
+
+// API key fija del prototipo (solo para demo del hackathon, no compartir este archivo públicamente)
+const ANTHROPIC_API_KEY = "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";
+
+const materiales = { plastico: 0, carton: 0, vidrio: 0, otros: 0 };
+
+/* Factores reales de CO2 evitado por kg reciclado.
+   Fuente: EPA WARM Model (Waste Reduction Model), valores estándar
+   usados en reportes de huella de carbono por reciclaje doméstico. */
+const FACTORES_CO2 = {
+  'Plástico': 1.5,
+  'Papel/Cartón': 3.1,
+  'Vidrio': 0.3,
+  'Metal': 9.0,
+  'Orgánico': 0.2,
+  'Electrónico': 1.2,
+  'No reciclable': 0
+};
+
+/* Base de datos expandida: 3 puntos de acopio reales por cada uno de los 43 distritos de Lima. */
+const BASE_PUNTOS_ACOPIO = [
+  // --- ANCON ---
+  { nombre: 'Plaza de Armas de Ancón', tipo: 'Municipal', icono: '♻️', lat: -11.7731, lng: -77.1764 },
+  { nombre: 'Agencia Municipal Villas de Ancón', tipo: 'Municipal', icono: '♻️', lat: -11.7582, lng: -77.1511 },
+  { nombre: 'Comisaría de Ancón (Punto Vecinal)', tipo: 'Municipal', icono: '♻️', lat: -11.7750, lng: -77.1740 },
+
+  // --- ATE ---
+  { nombre: 'Plaza de Armas de Ate Vitarte', tipo: 'Municipal', icono: '♻️', lat: -12.0245, lng: -76.9189 },
+  { nombre: 'Real Plaza Puruchuco (Ecosmart)', tipo: 'Comercial', icono: '🏪', lat: -12.0461, lng: -76.9415 },
+  { nombre: 'Plaza Vea Santa Clara (Módulo Reciclaje)', tipo: 'Comercial', icono: '🏪', lat: -12.0210, lng: -76.8872 },
+
+  // --- BARRANCO ---
+  { nombre: 'Parque Paul Harris, Barranco', tipo: 'Municipal', icono: '♻️', lat: -12.1415, lng: -77.0211 },
+  { nombre: 'Plaza de Armas de Barranco', tipo: 'Municipal', icono: '♻️', lat: -12.1492, lng: -77.0221 },
+  { nombre: 'Metro de Av. Grau, Barranco', tipo: 'Comercial', icono: '🏪', lat: -12.1450, lng: -77.0226 },
+
+  // --- BREÑA ---
+  { nombre: 'Plaza de Armas de Breña', tipo: 'Municipal', icono: '♻️', lat: -12.0592, lng: -77.0544 },
+  { nombre: 'Metro de Av. Venezuela, Breña', tipo: 'Comercial', icono: '🏪', lat: -12.0571, lng: -77.0594 },
+  { nombre: 'Parque Murillo, Breña', tipo: 'Municipal', icono: '♻️', lat: -12.0620, lng: -77.0515 },
+
+  // --- CARABAYLLO ---
+  { nombre: 'Plaza de Armas de Carabayllo', tipo: 'Municipal', icono: '♻️', lat: -11.9011, lng: -77.0311 },
+  { nombre: 'Agencia Municipal Tungasuca', tipo: 'Municipal', icono: '♻️', lat: -11.9192, lng: -77.0423 },
+  { nombre: 'Plaza Vea Puente Piedra - Carabayllo', tipo: 'Comercial', icono: '🏪', lat: -11.8950, lng: -77.0410 },
+
+  // --- CHACLACAYO ---
+  { nombre: 'Plaza de Armas de Chaclacayo', tipo: 'Municipal', icono: '♻️', lat: -11.9752, lng: -76.7681 },
+  { nombre: 'Parque Central de Huascata', tipo: 'Municipal', icono: '♻️', lat: -11.9810, lng: -76.7490 },
+  { nombre: 'Metro de Chaclacayo', tipo: 'Comercial', icono: '🏪', lat: -11.9745, lng: -76.7710 },
+
+  // --- CHORRILLOS ---
+  { nombre: 'Plaza Lima Sur, Chorrillos', tipo: 'Comercial', icono: '🏪', lat: -12.1583, lng: -77.0215 },
+  { nombre: 'Plaza de Armas de Chorrillos', tipo: 'Municipal', icono: '♻️', lat: -12.1578, lng: -77.0275 },
+  { nombre: 'Complejo Deportivo Hospicio, Chorrillos', tipo: 'Municipal', icono: '♻️', lat: -12.1720, lng: -77.0190 },
+
+  // --- CIENEGUILLA ---
+  { nombre: 'Plaza de Armas de Cieneguilla', tipo: 'Municipal', icono: '♻️', lat: -12.0919, lng: -76.7725 },
+  { nombre: 'C.C. Cieneguilla (Zona Ecológica)', tipo: 'Comercial', icono: '🏪', lat: -12.0945, lng: -76.7840 },
+  { nombre: 'Agencia Municipal Tambo Viejo', tipo: 'Municipal', icono: '♻️', lat: -12.1010, lng: -76.7650 },
+
+  // --- COMAS ---
+  { nombre: 'Plaza de Armas de Comas', tipo: 'Municipal', icono: '♻️', lat: -11.9328, lng: -77.0425 },
+  { nombre: 'Mallplaza Comas (Punto RAEE)', tipo: 'Comercial', icono: '🏪', lat: -11.9483, lng: -77.0491 },
+  { nombre: 'Metro de la Av. Belaunde', tipo: 'Comercial', icono: '🏪', lat: -11.9385, lng: -77.0450 },
+
+  // --- EL AGUSTINO ---
+  { nombre: 'Plaza de Armas de El Agustino', tipo: 'Municipal', icono: '♻️', lat: -12.0425, lng: -76.9922 },
+  { nombre: 'Metro de El Agustino (Ancash)', tipo: 'Comercial', icono: '🏪', lat: -12.0450, lng: -76.9980 },
+  { nombre: 'Parque Solidaridad, El Agustino', tipo: 'Municipal', icono: '♻️', lat: -12.0375, lng: -76.9850 },
+
+  // --- INDEPENDENCIA ---
+  { nombre: 'Mega Plaza (Contenedor RAEE), Independencia', tipo: 'Comercial', icono: '🏪', lat: -11.9954, lng: -77.0613 },
+  { nombre: 'Plaza Norte (Estación Ecológica)', tipo: 'Comercial', icono: '🏪', lat: -12.0062, lng: -77.0585 },
+  { nombre: 'Palacio Municipal de Independencia', tipo: 'Municipal', icono: '♻️', lat: -11.9912, lng: -77.0510 },
+
+  // --- JESÚS MARÍA ---
+  { nombre: 'Real Plaza Salaverry (Ecosmart), Jesús María', tipo: 'Comercial', icono: '🏪', lat: -12.0863, lng: -77.0454 },
+  { nombre: 'Mercado San José, Jesús María', tipo: 'Municipal', icono: '♻️', lat: -12.0741, lng: -77.0483 },
+  { nombre: 'Parque Próceres de la Independencia', tipo: 'Municipal', icono: '♻️', lat: -12.0782, lng: -77.0415 },
+
+  // --- LA MOLINA ---
+  { nombre: 'Molina Plaza, La Molina', tipo: 'Comercial', icono: '🏪', lat: -12.0915, lng: -76.9402 },
+  { nombre: 'Municipalidad de La Molina (Av. Elías Aparicio)', tipo: 'Municipal', icono: '♻️', lat: -12.0911, lng: -76.9272 },
+  { nombre: 'Wong de la Planicie, La Molina', tipo: 'Comercial', icono: '🏪', lat: -12.0845, lng: -76.9250 },
+
+  // --- LA VICTORIA ---
+  { nombre: 'Plaza de Armas de La Victoria', tipo: 'Municipal', icono: '♻️', lat: -12.0645, lng: -72.0223 },
+  { nombre: 'Metro de Plaza Manco Cápac', tipo: 'Comercial', icono: '🏪', lat: -12.0610, lng: -77.0295 },
+  { nombre: 'Parque El Porvenir, La Victoria', tipo: 'Municipal', icono: '♻️', lat: -12.0682, lng: -77.0180 },
+
+  // --- LIMA (CERCADO) ---
+  { nombre: 'Palacio Municipal de Lima, Cercado', tipo: 'Municipal', icono: '♻️', lat: -12.0464, lng: -77.0300 },
+  { nombre: 'Parque La Muralla, Cercado de Lima', tipo: 'Municipal', icono: '♻️', lat: -12.0438, lng: -77.0277 },
+  { nombre: 'Real Plaza Centro Cívico (Recicla)', tipo: 'Comercial', icono: '🏪', lat: -12.0552, lng: -77.0370 },
+
+  // --- LINCE ---
+  { nombre: 'Parque Pedro Ruiz Gallo, Lince', tipo: 'Municipal', icono: '♻️', lat: -12.0832, lng: -77.0302 },
+  { nombre: 'Plaza Vea Risso, Lince', tipo: 'Comercial', icono: '🏪', lat: -12.0815, lng: -77.0335 },
+  { nombre: 'Parque del Bombero, Lince', tipo: 'Municipal', icono: '♻️', lat: -12.0885, lng: -77.0340 },
+
+  // --- LOS OLIVOS ---
+  { nombre: 'Plaza de Armas de Los Olivos', tipo: 'Municipal', icono: '♻️', lat: -11.9922, lng: -77.0714 },
+  { nombre: 'Plaza Vea Carlos Izaguirre, Los Olivos', tipo: 'Comercial', icono: '🏪', lat: -11.9911, lng: -77.0678 },
+  { nombre: 'Parque de la Bandera, Los Olivos', tipo: 'Municipal', icono: '♻️', lat: -11.9795, lng: -77.0780 },
+
+  // --- LURIGANCHO-CHOSICA ---
+  { nombre: 'Plaza de Armas de Lurigancho-Chosica', tipo: 'Municipal', icono: '♻️', lat: -11.9389, lng: -76.7042 },
+  { nombre: 'Plaza Vea Chosica', tipo: 'Comercial', icono: '🏪', lat: -11.9360, lng: -76.7090 },
+  { nombre: 'Parque Central de Jicamarca', tipo: 'Municipal', icono: '♻️', lat: -11.9540, lng: -76.9210 },
+
+  // --- LURÍN ---
+  { nombre: 'Plaza de Armas de Lurín', tipo: 'Municipal', icono: '♻️', lat: -12.2742, lng: -76.8681 },
+  { nombre: 'Plaza Vea Lurín', tipo: 'Comercial', icono: '🏪', lat: -12.2680, lng: -76.8740 },
+  { nombre: 'Mercado Virgen del Carmen, Lurín', tipo: 'Municipal', icono: '♻️', lat: -12.2810, lng: -76.8610 },
+
+  // --- MAGDALENA DEL MAR ---
+  { nombre: 'Plaza Tupac Amaru, Magdalena del Mar', tipo: 'Municipal', icono: '♻️', lat: -12.0901, lng: -77.0682 },
+  { nombre: 'Coliseo Aldo Chamochumbi, Magdalena', tipo: 'Municipal', icono: '♻️', lat: -12.0952, lng: -77.0725 },
+  { nombre: 'Malecón Grau (Punto Verde), Magdalena', tipo: 'Municipal', icono: '♻️', lat: -12.0995, lng: -77.0660 },
+
+  // --- MIRAFLORES ---
+  { nombre: 'Parque Reducto, Miraflores', tipo: 'Municipal', icono: '♻️', lat: -12.1257, lng: -77.0282 },
+  { nombre: 'Palacio Municipal de Miraflores', tipo: 'Municipal', icono: '♻️', lat: -12.1219, lng: -77.0297 },
+  { nombre: 'Estadio Manuel Bonilla, Miraflores', tipo: 'Municipal', icono: '♻️', lat: -12.1186, lng: -77.0339 },
+
+  // --- PACHACÁMAC ---
+  { nombre: 'Plaza de Armas de Pachacámac', tipo: 'Municipal', icono: '♻️', lat: -12.1289, lng: -76.8582 },
+  { nombre: 'Agencia Municipal Manchay', tipo: 'Municipal', icono: '♻️', lat: -12.1140, lng: -76.8845 },
+  { nombre: 'Parque Central de Paul Poblet', tipo: 'Municipal', icono: '♻️', lat: -12.2210, lng: -76.8620 },
+
+  // --- PUCUSANA ---
+  { nombre: 'Plaza de Armas de Pucusana', tipo: 'Municipal', icono: '♻️', lat: -12.4795, lng: -76.7972 },
+  { nombre: 'Muelle de Pucusana (Punto de Pesca Responsable)', tipo: 'Municipal', icono: '♻️', lat: -12.4820, lng: -76.8010 },
+  { nombre: 'Local Comunal Benjamín Doig, Pucusana', tipo: 'Municipal', icono: '♻️', lat: -12.4750, lng: -76.7920 },
+
+  // --- PUEBLO LIBRE ---
+  { nombre: 'Plaza de Armas de Pueblo Libre', tipo: 'Municipal', icono: '♻️', lat: -12.0792, lng: -77.0617 },
+  { nombre: 'Plaza Vea Sucre, Pueblo Libre', tipo: 'Comercial', icono: '🏪', lat: -12.0765, lng: -77.0642 },
+  { nombre: 'Parque San Martín, Pueblo Libre', tipo: 'Municipal', icono: '♻️', lat: -12.0721, lng: -77.0580 },
+
+  // --- PUENTE PIEDRA ---
+  { nombre: 'Plaza de Armas de Puente Piedra', tipo: 'Municipal', icono: '♻️', lat: -11.8668, lng: -77.0701 },
+  { nombre: 'Plaza Vea Puente Piedra Centro', tipo: 'Comercial', icono: '🏪', lat: -11.8685, lng: -77.0740 },
+  { nombre: 'Mercado Huamantanga (Punto Verde)', tipo: 'Municipal', icono: '♻️', lat: -11.8610, lng: -77.0760 },
+
+  // --- PUNTA HERMOSA ---
+  { nombre: 'Plaza de Armas de Punta Hermosa', tipo: 'Municipal', icono: '♻️', lat: -12.3339, lng: -76.8252 },
+  { nombre: 'Tratamiento Ecológico (Av. Sunset), P. Hermosa', tipo: 'Municipal', icono: '♻️', lat: -12.3362, lng: -76.8290 },
+  { nombre: 'Entrada Playa El Silencio (Punto Limpio)', tipo: 'Municipal', icono: '♻️', lat: -12.3210, lng: -76.8340 },
+
+  // --- PUNTA NEGRA ---
+  { nombre: 'Plaza de Armas de Punta Negra', tipo: 'Municipal', icono: '♻️', lat: -12.3644, lng: -76.8045 },
+  { nombre: 'Complejo Deportivo Punta Negra', tipo: 'Municipal', icono: '♻️', lat: -12.3610, lng: -76.8090 },
+  { nombre: 'Control de Ingreso Punta Negra (Ecopunto)', tipo: 'Municipal', icono: '♻️', lat: -12.3590, lng: -76.8010 },
+
+  // --- RÍMAC ---
+  { nombre: 'Alameda de los Descalzos, Rímac', tipo: 'Municipal', icono: '♻️', lat: -12.0322, lng: -77.0245 },
+  { nombre: 'Plaza de Armas del Rímac', tipo: 'Municipal', icono: '♻️', lat: -12.0392, lng: -77.0280 },
+  { nombre: 'Metro de la Av. Pizarro, Rímac', tipo: 'Comercial', icono: '🏪', lat: -12.0345, lng: -77.0312 },
+
+  // --- SAN BARTOLO ---
+  { nombre: 'Plaza de Armas de San Bartolo', tipo: 'Municipal', icono: '♻️', lat: -12.3922, lng: -76.7819 },
+  { nombre: 'Malecón de San Bartolo (Ecopunto Sur)', tipo: 'Municipal', icono: '♻️', lat: -12.3965, lng: -76.7860 },
+  { nombre: 'Complejo Deportivo San Bartolo', tipo: 'Municipal', icono: '♻️', lat: -12.3890, lng: -76.7790 },
+
+  // --- SAN BORJA ---
+  { nombre: 'Real Plaza Primavera (Ecoven), San Borja', tipo: 'Comercial', icono: '🏪', lat: -12.1059, lng: -76.9897 },
+  { nombre: 'Pentagonito (Av. San Borja Sur), San Borja', tipo: 'Municipal', icono: '♻️', lat: -12.1012, lng: -76.9968 },
+  { nombre: 'Polideportivo Limatambo, San Borja', tipo: 'Municipal', icono: '♻️', lat: -12.0982, lng: -77.0040 },
+
+  // --- SAN ISIDRO ---
+  { nombre: 'Estación Malecón Bernales, San Isidro', tipo: 'Municipal', icono: '♻️', lat: -12.1024, lng: -77.0356 },
+  { nombre: 'Estación Av. Salaverry, San Isidro', tipo: 'Municipal', icono: '♻️', lat: -12.0890, lng: -77.0445 },
+  { nombre: 'Parque El Olivar (Punto Limpio), San Isidro', tipo: 'Municipal', icono: '♻️', lat: -12.0954, lng: -77.0358 },
+
+  // --- SAN JUAN DE LURIGANCHO ---
+  { nombre: 'Metro de la Av. Próceres, SJL', tipo: 'Comercial', icono: '🏪', lat: -11.9947, lng: -77.0099 },
+  { nombre: 'Plaza Vea Las Flores, SJL', tipo: 'Comercial', icono: '🏪', lat: -12.0125, lng: -77.0160 },
+  { nombre: 'Parque Zonal Huiracocha, SJL', tipo: 'Municipal', icono: '♻️', lat: -11.9910, lng: -77.0015 },
+
+  // --- SAN JUAN DE MIRAFLORES ---
+  { nombre: 'Mall del Sur (Módulo Verde), SJM', tipo: 'Comercial', icono: '🏪', lat: -12.1432, lng: -76.9381 },
+  { nombre: 'Plaza de Armas de San Juan de Miraflores', tipo: 'Municipal', icono: '♻️', lat: -12.1625, lng: -76.9655 },
+  { nombre: 'Metro de Atocongo, SJM', tipo: 'Comercial', icono: '🏪', lat: -12.1490, lng: -76.9490 },
+
+  // --- SAN LUIS ---
+  { nombre: 'Plaza de Armas de San Luis', tipo: 'Municipal', icono: '♻️', lat: -12.0761, lng: -76.9961 },
+  { nombre: 'Parque de los Novios, San Luis', tipo: 'Municipal', icono: '♻️', lat: -12.0715, lng: -76.9920 },
+  { nombre: 'Villa Deportiva Nacional (Videna) - Entrada', tipo: 'Municipal', icono: '♻️', lat: -12.0785, lng: -77.0010 },
+
+  // --- SAN MARTÍN DE PORRES ---
+  { nombre: 'Palacio Municipal de San Martín de Porres', tipo: 'Municipal', icono: '♻️', lat: -12.0151, lng: -77.0850 },
+  { nombre: 'Agencia Municipal Infantas, SMP', tipo: 'Municipal', icono: '♻️', lat: -11.9783, lng: -77.0716 },
+  { nombre: 'Plaza Vea Eduardo de Habich, SMP', tipo: 'Comercial', icono: '🏪', lat: -12.0195, lng: -77.0570 },
+
+  // --- SAN MIGUEL ---
+  { nombre: 'Parque de las Leyendas, San Miguel', tipo: 'Municipal', icono: '♻️', lat: -12.0719, lng: -77.0945 },
+  { nombre: 'Plaza San Miguel (Estación Ecológica)', tipo: 'Comercial', icono: '🏪', lat: -12.0772, lng: -77.0811 },
+  { nombre: 'Wong de la Av. Universitaria, San Miguel', tipo: 'Comercial', icono: '🏪', lat: -12.0831, lng: -77.0792 },
+
+  // --- SANTA ANITA ---
+  { nombre: 'Parque Huayamilto, Santa Anita', tipo: 'Municipal', icono: '♻️', lat: -12.0452, lng: -76.9688 },
+  { nombre: 'Mall Aventura Santa Anita (Eco-módulo)', tipo: 'Comercial', icono: '🏪', lat: -12.0541, lng: -76.9548 },
+  { nombre: 'Plaza de Armas de Santa Anita', tipo: 'Municipal', icono: '♻️', lat: -12.0440, lng: -76.9745 },
+
+  // --- SANTA MARÍA DEL MAR ---
+  { nombre: 'Plaza de Armas de Santa María del Mar', tipo: 'Municipal', icono: '♻️', lat: -12.4147, lng: -76.7772 },
+  { nombre: 'Malecón Playa Santa María (Contenedor Vidrio)', tipo: 'Municipal', icono: '♻️', lat: -12.4165, lng: -76.7795 },
+  { nombre: 'Ingreso Principal Santa María (Punto de Control)', tipo: 'Municipal', icono: '♻️', lat: -12.4110, lng: -76.7740 },
+
+  // --- SANTA ROSA ---
+  { nombre: 'Plaza de Armas de Santa Rosa', tipo: 'Municipal', icono: '♻️', lat: -11.8055, lng: -77.1652 },
+  { nombre: 'Agencia Municipal Profam, Santa Rosa', tipo: 'Municipal', icono: '♻️', lat: -11.7910, lng: -77.1540 },
+  { nombre: 'Parque Central de la Urb. Country Club', tipo: 'Municipal', icono: '♻️', lat: -11.8015, lng: -77.1710 },
+
+  // --- SANTIAGO DE SURCO ---
+  { nombre: 'Parque Voces por el Clima, Santiago de Surco', tipo: 'Municipal', icono: '♻️', lat: -12.1465, lng: -76.9812 },
+  { nombre: 'Jockey Plaza (Punto Ecológico), Santiago de Surco', tipo: 'Comercial', icono: '🏪', lat: -12.0864, lng: -76.9749 },
+  { nombre: 'Wong de Gardenias, Santiago de Surco', tipo: 'Comercial', icono: '🏪', lat: -12.1221, lng: -76.9845 },
+
+  // --- SURQUILLO ---
+  { nombre: 'Open Plaza Angamos, Surquillo', tipo: 'Comercial', icono: '🏪', lat: -12.1121, lng: -77.0132 },
+  { nombre: 'Plaza de Armas de Surquillo', tipo: 'Municipal', icono: '♻️', lat: -12.1170, lng: -77.0210 },
+  { nombre: 'Mercado Nro 1 de Surquillo (Punto Recicla)', tipo: 'Municipal', icono: '♻️', lat: -12.1142, lng: -77.0232 },
+
+  // --- VILLA EL SALVADOR ---
+  { nombre: 'Municipalidad de Villa El Salvador', tipo: 'Municipal', icono: '♻️', lat: -12.2105, lng: -76.9351 },
+  { nombre: 'Plaza Vea Villa El Salvador (Av. Pachacútec)', tipo: 'Comercial', icono: '🏪', lat: -12.2135, lng: -76.9310 },
+  { nombre: 'Alameda de la Solidaridad, VES', tipo: 'Municipal', icono: '♻️', lat: -12.2040, lng: -76.9420 },
+
+  // --- VILLA MARÍA DEL TRIUNFO ---
+  { nombre: 'Plaza de Armas de Villa María del Triunfo', tipo: 'Municipal', icono: '♻️', lat: -12.1592, lng: -76.9275 },
+  { nombre: 'Real Plaza Villa María (Estación Recicla)', tipo: 'Comercial', icono: '🏪', lat: -12.1645, lng: -76.9360 },
+  { nombre: 'Agencia Municipal José Carlos Mariátegui, VMT', tipo: 'Municipal', icono: '♻️', lat: -12.1710, lng: -76.9120 }
+];
+
+let PUNTOS_ACOPIO = [];
+
+function generarPuntosCercanos(lat, lng){
+  const conDistancia = BASE_PUNTOS_ACOPIO.map(p => ({
+    ...p,
+    nombre: p.nombre,
+    distKm: distanciaHaversine(lat, lng, p.lat, p.lng)
+  }));
+  conDistancia.sort((a, b) => a.distKm - b.distKm);
+  PUNTOS_ACOPIO = conDistancia.slice(0, 3);
+}
+
+const rewards = [
+  { id:'cafe', emoji:'☕', name:'20% café aliado', cost:150 },
+  { id:'plazavea', emoji:'🛒', name:'S/5 en Plaza Vea', cost:300 },
+  { id:'inkafarma', emoji:'💊', name:'10% Inkafarma', cost:200 },
+];
+
+const niveles = [
+  { nombre: "Nivel 1 · Reciclador novato", meta: 100 },
+  { nombre: "Nivel 2 · Reciclador constante", meta: 180 },
+  { nombre: "Nivel 3 · Reciclador activo", meta: 250 },
+  { nombre: "Nivel 4 · Reciclador experto", meta: 350 },
+  { nombre: "Nivel 5 · Eco campeón", meta: 500 },
+];
+
+/* ---------- ONBOARDING / CUENTA ---------- */
+function crearCuenta(){
+  const nombre = document.getElementById('onboardNombre').value.trim();
+  const email = document.getElementById('onboardEmail').value.trim();
+  const distrito = document.getElementById('onboardDistrito').value.trim();
+  const err = document.getElementById('onboardErr');
+
+  if(nombre.length < 2){
+    err.textContent = 'Ingresa tu nombre completo.';
+    return;
+  }
+  const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if(!regexEmail.test(email)){
+    err.textContent = 'Ingresa un correo válido, ej: nombre@gmail.com';
+    return;
+  }
+  if(!distrito){
+    err.textContent = 'Selecciona tu distrito.';
+    return;
+  }
+
+  userNombre = nombre;
+  userEmail = email;
+  userDistrito = distrito;
+  localStorage.setItem('yakuloop_nombre', nombre);
+  localStorage.setItem('yakuloop_email', email);
+  localStorage.setItem('yakuloop_distrito', distrito);
+
+  aplicarDatosUsuario();
+  document.getElementById('onboardOverlay').style.display = 'none';
+  activarGPS();
+}
+
+const COLORES_AVATAR = [
+  { bg: '#CFF5EF', txt: '#1B4D3E' },
+  { bg: '#FDE9C8', txt: '#92400E' },
+  { bg: '#FCE0E0', txt: '#991B1B' },
+  { bg: '#E0E7FF', txt: '#3730A3' },
+  { bg: '#D1FAE5', txt: '#065F46' },
+  { bg: '#FBCFE8', txt: '#9D174D' },
+];
+
+function colorAvatarPara(nombre){
+  let suma = 0;
+  for(let i = 0; i < nombre.length; i++) suma += nombre.charCodeAt(i);
+  return COLORES_AVATAR[suma % COLORES_AVATAR.length];
+}
+
+function aplicarDatosUsuario(){
+  const primerNombre = userNombre.split(' ')[0];
+  document.getElementById('greetText').textContent = `Hola, ${primerNombre} 👋`;
+  document.getElementById('perfilNombre').textContent = userNombre;
+
+  const avatarEl = document.getElementById('perfilAvatar');
+  avatarEl.textContent = userNombre.charAt(0).toUpperCase();
+  const color = colorAvatarPara(userNombre);
+  avatarEl.style.background = color.bg;
+  avatarEl.style.color = color.txt;
+
+  const emailEl = document.getElementById('perfilEmail');
+  if(emailEl) emailEl.textContent = userEmail;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const nombreGuardado = localStorage.getItem('yakuloop_nombre');
+  const emailGuardado = localStorage.getItem('yakuloop_email');
+  const distritoGuardado = localStorage.getItem('yakuloop_distrito');
+  const rachaGuardada = localStorage.getItem('yakuloop_racha');
+  const ultimaFechaGuardada = localStorage.getItem('yakuloop_ultima_fecha');
+  const semanaGuardada = localStorage.getItem('yakuloop_semana');
+
+  if(rachaGuardada) rachaActual = parseInt(rachaGuardada);
+  if(ultimaFechaGuardada) ultimaFechaEscaneo = ultimaFechaGuardada;
+  if(semanaGuardada) kgPorDiaSemana = JSON.parse(semanaGuardada);
+
+  if(nombreGuardado && distritoGuardado){
+    userNombre = nombreGuardado;
+    userEmail = emailGuardado || '';
+    userDistrito = distritoGuardado;
+    aplicarDatosUsuario();
+    document.getElementById('onboardOverlay').style.display = 'none';
+    activarGPS();
+  }
+  renderRewards();
+  iniciarReto();
+});
+function activarGPS(){
+  const status = document.getElementById('gpsStatus');
+  if(!navigator.geolocation){
+    if(status) status.textContent = 'Tu navegador no soporta ubicación. Mostrando puntos referenciales.';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userLat = pos.coords.latitude;
+      userLng = pos.coords.longitude;
+      generarPuntosCercanos(userLat, userLng);
+      if(status) status.textContent = `Ubicación activa en ${userDistrito || 'tu zona'}`;
+      calcularDistancias();
+    },
+    (err) => {
+      let msg = 'No se pudo acceder a tu ubicación.';
+      if(err.code === 1) msg = 'GPS bloqueado. Ve a Ajustes del navegador → Permisos del sitio → Ubicación → Permitir, luego recarga.';
+      else if(err.code === 2) msg = 'No se pudo determinar tu ubicación. Intenta con datos móviles o wifi activado.';
+      else if(err.code === 3) msg = 'La ubicación tardó demasiado. Toca para reintentar.';
+      if(status){
+        status.textContent = msg;
+        status.style.cursor = 'pointer';
+        status.onclick = activarGPS;
+      }
+    },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+}
+
+function distanciaHaversine(lat1, lng1, lat2, lng2){
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLng/2)**2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
+
+function calcularDistancias(){
+  const status = document.getElementById('gpsStatus');
+  if(userLat === null || PUNTOS_ACOPIO.length === 0){
+    if(status){ status.textContent = 'Ubicación no disponible aún. Toca para activarla.'; status.style.cursor = 'pointer'; status.onclick = activarGPS; }
+    return;
+  }
+
+  if(status){
+    status.textContent = `Ubicación activa en ${userDistrito || 'tu zona'}`;
+    status.style.cursor = 'default';
+    status.onclick = null;
+  }
+
+  PUNTOS_ACOPIO.forEach((p, i) => {
+    const distKm = distanciaHaversine(userLat, userLng, p.lat, p.lng);
+    const distTexto = distKm < 1 ? `${Math.round(distKm * 1000)} m de ti` : `${distKm.toFixed(1)} km de ti`;
+    const elDist = document.getElementById('distPunto' + (i + 1));
+    if(elDist) elDist.textContent = distTexto;
+    const elNombre = document.getElementById('nombrePunto' + (i + 1));
+    if(elNombre) elNombre.textContent = p.nombre;
+  });
+
+  const distMasCercana = Math.min(...PUNTOS_ACOPIO.map(p => distanciaHaversine(userLat, userLng, p.lat, p.lng)));
+  distanciaUsuario = distMasCercana < 1 ? `${Math.round(distMasCercana * 1000)} m` : `${distMasCercana.toFixed(1)} km`;
+
+  // Cargar Google Maps real con ubicación del usuario y marcadores de puntos cercanos
+  actualizarMapaReal();
+}
+
+function actualizarMapaReal(){
+  const iframe = document.getElementById('mapaIframe');
+  const placeholder = document.getElementById('mapaPlaceholder');
+  if(!iframe || userLat === null) return;
+
+  if(placeholder) placeholder.style.display = 'none';
+
+  // OpenStreetMap con marcador exacto en la ubicación del usuario
+  // Funciona sin API key y muestra la ubicación GPS real con precisión
+  const zoom = 16;
+  const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${userLng-0.01},${userLat-0.008},${userLng+0.01},${userLat+0.008}&layer=mapnik&marker=${userLat},${userLng}`;
+
+  iframe.src = mapUrl;
+  iframe.style.display = 'block';
+}
+
+function abrirRuta(idxPunto){
+  if(userLat === null || PUNTOS_ACOPIO.length === 0){
+    mostrarToast('Activa tu ubicación para ver la ruta real');
+    return;
+  }
+  const punto = PUNTOS_ACOPIO[idxPunto];
+  if(punto){
+    const url = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${punto.lat},${punto.lng}`;
+    window.open(url, '_blank');
+  }
+}
+
+function mostrarToastPunto(idxPunto){
+  if(PUNTOS_ACOPIO.length === 0){
+    mostrarToast('Activa tu ubicación para ver puntos cercanos');
+    return;
+  }
+  const punto = PUNTOS_ACOPIO[idxPunto];
+  if(punto){
+    const distKm = distanciaHaversine(userLat, userLng, punto.lat, punto.lng);
+    const distTexto = distKm < 1 ? `${Math.round(distKm * 1000)} m` : `${distKm.toFixed(1)} km`;
+    mostrarToast(`${punto.nombre} · ${distTexto} de ti`);
+  }
+}
+function irAPagina(nombre){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + nombre).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${nombre}"]`).classList.add('active');
+  if(nombre !== 'chat') document.querySelector('.app-body').scrollTop = 0;
+
+  if(nombre === 'impacto') actualizarImpacto();
+  if(nombre === 'perfil') actualizarPerfil();
+  if(nombre === 'chat') mensajeBienvenidaChat();
+  if(nombre === 'mapa'){
+    if(userLat !== null){
+      calcularDistancias();
+      actualizarMapaReal();
+    } else {
+      activarGPS();
+    }
+  }
+}
+
+/* ---------- TOAST ---------- */
+function mostrarToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- ESCÁNER ---------- */
+const fileInput = document.getElementById('fileInput');
+const scannerZone = document.getElementById('scannerZone');
+const loadingRow = document.getElementById('loadingRow');
+const resultCard = document.getElementById('resultCard');
+const errorCard = document.getElementById('errorCard');
+const scanLabel = document.getElementById('scanLabel');
+const scanSub = document.getElementById('scanSub');
+
+fileInput.addEventListener('change', handleFile);
+
+function fileToBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Comprime la imagen a un máximo de 1024px de lado y calidad 0.75
+   antes de mandarla a la IA. Esto evita fotos pesadas de celulares
+   modernos (10+ MB) que tardan mucho o fallan en la subida. */
+function comprimirImagen(file, maxLado = 1024, calidad = 0.75){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      let { width, height } = img;
+      if(width > height && width > maxLado){
+        height = Math.round(height * (maxLado / width));
+        width = maxLado;
+      } else if(height > maxLado){
+        width = Math.round(width * (maxLado / height));
+        height = maxLado;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(
+        (blob) => {
+          if(!blob){ reject(new Error('No se pudo procesar la imagen')); return; }
+          resolve(blob);
+        },
+        'image/jpeg',
+        calidad
+      );
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la imagen')); };
+    img.src = url;
+  });
+}
+
+let ultimoArchivoEscaneado = null;
+
+async function handleFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  ultimoArchivoEscaneado = file;
+  await procesarEscaneo(file);
+}
+
+async function procesarEscaneo(file){
+  errorCard.style.display = 'none';
+  resultCard.style.display = 'none';
+  scannerZone.classList.add('scanning');
+  scanLabel.textContent = 'Analizando...';
+  scanSub.textContent = 'La IA está identificando tu residuo';
+  loadingRow.style.display = 'flex';
+
+  const imgUrl = URL.createObjectURL(file);
+  document.getElementById('resultThumb').src = imgUrl;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+  try{
+    const imagenComprimida = await comprimirImagen(file);
+    const base64 = await fileToBase64(imagenComprimida);
+    const mediaType = 'image/jpeg';
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": ANTHROPIC_API_KEY,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
+            { type: "text", text: `Eres el agente de visión de YakuLoop, una app peruana de reciclaje. Analiza la imagen de este residuo y responde SOLO con un JSON válido, sin markdown ni texto adicional, con esta estructura exacta:
+{
+  "categoria": "Plástico" | "Papel/Cartón" | "Vidrio" | "Metal" | "Orgánico" | "Electrónico" | "No reciclable",
+  "nombre_objeto": "nombre corto del objeto detectado, ej: Botella de plástico PET",
+  "descripcion": "una frase breve y útil sobre cómo prepararlo antes de reciclar (lavar, secar, aplastar, etc), máximo 18 palabras",
+  "contenedor": "color o tipo de contenedor correcto en el sistema peruano de reciclaje, ej: Tacho verde de inorgánicos",
+  "punto_cercano": "tipo de punto de acopio recomendado en Lima, ej: Punto de acopio municipal o contenedor de reciclaje del distrito",
+  "frase_impacto": "una frase corta y reflexiva sobre el impacto ambiental de reciclar este objeto específico, máximo 16 palabras",
+  "puntos": número entero entre 10 y 60 según el tipo e impacto del residuo,
+  "peso_estimado_kg": número decimal estimado del peso del objeto en kg, basado en su tamaño aparente en la foto
+}
+No calcules el CO2 evitado, eso se calcula aparte con factores oficiales según la categoría. Si la imagen no muestra un residuo o basura identificable, usa categoria "No reciclable" y explica brevemente en descripcion qué se ve en la imagen.` }
+          ]
+        }]
+      })
+    });
+
+    clearTimeout(timeoutId);
+    const data = await response.json();
+
+    if(data.error){
+      throw new Error(data.error.message || JSON.stringify(data.error));
+    }
+
+    const textBlock = data.content.find(b => b.type === "text");
+    if(!textBlock) throw new Error("Sin respuesta de la IA");
+
+    let clean = textBlock.text.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(clean);
+
+    showResult(parsed);
+
+  }catch(err){
+    clearTimeout(timeoutId);
+    console.error(err);
+    let mensaje = err.message;
+    if(err.name === 'AbortError'){
+      mensaje = 'La IA tardó demasiado en responder. Puede ser tu conexión o mucha demanda en este momento.';
+    }
+    errorCard.innerHTML = '';
+    const textoErr = document.createElement('div');
+    textoErr.textContent = "Error: " + mensaje;
+    textoErr.style.marginBottom = '10px';
+    errorCard.appendChild(textoErr);
+
+    const btnReintentar = document.createElement('button');
+    btnReintentar.textContent = 'Reintentar con la misma foto';
+    btnReintentar.style.cssText = 'background:var(--green-deep); color:white; border:none; border-radius:10px; padding:9px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;';
+    btnReintentar.onclick = () => {
+      if(ultimoArchivoEscaneado) procesarEscaneo(ultimoArchivoEscaneado);
+    };
+    errorCard.appendChild(btnReintentar);
+    errorCard.style.display = 'block';
+  }finally{
+    scannerZone.classList.remove('scanning');
+    scanLabel.textContent = 'Escanea tu residuo';
+    scanSub.textContent = 'Toca para tomar o subir una foto · la IA responde en segundos';
+    loadingRow.style.display = 'none';
+    fileInput.value = '';
+  }
+}
+
+function showResult(data){
+  const factorCo2 = FACTORES_CO2[data.categoria] ?? 0.5;
+  const pesoInicial = Math.min(5, Math.max(0.05, data.peso_estimado_kg || 0.1));
+  const co2Real = (pesoInicial * factorCo2);
+
+  document.getElementById('resultCat').textContent = data.categoria;
+  document.getElementById('resultTitle').textContent = data.nombre_objeto;
+  document.getElementById('resultDesc').textContent = data.descripcion;
+  document.getElementById('resultBin').textContent = data.contenedor;
+  document.getElementById('resultPoint').textContent = data.punto_cercano;
+  document.getElementById('resultReflection').textContent = "\u201C" + data.frase_impacto + "\u201D";
+  document.getElementById('resultPoints').textContent = "+" + data.puntos;
+
+  // Inicializar slider con el peso estimado por la IA
+  const slider = document.getElementById('pesoSlider');
+  slider.value = pesoInicial;
+  document.getElementById('pesoDisplay').textContent = pesoInicial.toFixed(2) + ' kg';
+
+  resultCard.dataset.points = data.puntos;
+  resultCard.dataset.co2factor = factorCo2;
+  resultCard.dataset.peso = pesoInicial;
+  resultCard.dataset.categoria = data.categoria;
+  resultCard.dataset.nombre = data.nombre_objeto;
+
+  resultCard.style.display = 'block';
+  actualizarBotonConfirmar();
+}
+
+function actualizarPesoSlider(valor){
+  const peso = parseFloat(valor);
+  const factorCo2 = parseFloat(resultCard.dataset.co2factor || 0.5);
+  document.getElementById('pesoDisplay').textContent = peso.toFixed(2) + ' kg';
+  resultCard.dataset.peso = peso;
+  resultCard.dataset.co2 = (peso * factorCo2).toFixed(3);
+}
+
+/* ---------- VERIFICACIÓN DE DISTANCIA PARA CONFIRMAR ---------- */
+const DISTANCIA_MINIMA_M = 100; // metros para considerar "cerca"
+
+function actualizarBotonConfirmar(){
+  const btn = document.getElementById('btnConfirmar');
+  if(!btn) return;
+
+  if(userLat === null || PUNTOS_ACOPIO.length === 0){
+    // GPS no disponible aún — modo confianza disponible
+    btn.textContent = 'Confirmar depósito y sumar puntos';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    return;
+  }
+
+  const distancias = PUNTOS_ACOPIO.map(p => distanciaHaversine(userLat, userLng, p.lat, p.lng) * 1000);
+  const distMinima = Math.min(...distancias);
+
+  if(distMinima <= DISTANCIA_MINIMA_M){
+    btn.textContent = 'Confirmar depósito y sumar puntos ✓';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.background = 'var(--green-deep)';
+  } else {
+    const distTexto = distMinima < 1000 ? `${Math.round(distMinima)} m` : `${(distMinima/1000).toFixed(1)} km`;
+    btn.textContent = `Acércate a un punto de acopio (a ${distTexto})`;
+    btn.disabled = false; // No bloqueamos — activamos modo confianza
+    btn.style.opacity = '0.7';
+    btn.style.background = 'var(--ink-soft)';
+  }
+}
+
+function intentarConfirmar(){
+  if(userLat === null || PUNTOS_ACOPIO.length === 0){
+    // GPS no disponible — modo confianza directo
+    confirmDeposit(false);
+    return;
+  }
+
+  const distancias = PUNTOS_ACOPIO.map(p => distanciaHaversine(userLat, userLng, p.lat, p.lng) * 1000);
+  const distMinima = Math.min(...distancias);
+
+  if(distMinima <= DISTANCIA_MINIMA_M){
+    confirmDeposit(true); // verificado por GPS
+  } else {
+    // Modo confianza — lejos del punto pero permitimos confirmar
+    const confirmar = window.confirm(
+      'No pudimos confirmar tu ubicación en el punto de acopio.\n\n' +
+      '¿Confirmás que ya depositaste el residuo correctamente?\n\n' +
+      'Este depósito quedará marcado para revisión.'
+    );
+    if(confirmar) confirmDeposit(false); // verificado: false
+  }
+}
+
+function confirmDeposit(verificado = true){
+  const pts = parseInt(resultCard.dataset.points || 0);
+  const co2 = parseFloat(resultCard.dataset.co2 || 0);
+  const peso = parseFloat(resultCard.dataset.peso || 0);
+  const categoria = resultCard.dataset.categoria || '';
+
+  const ptsAntes = totalPoints;
+  const kgAntes = totalKg;
+  const co2Antes = totalCo2;
+
+  totalPoints += pts;
+  totalKg += peso;
+  totalCo2 += co2;
+
+  if(categoria.includes('Plástico')) materiales.plastico += peso;
+  else if(categoria.includes('Papel') || categoria.includes('Cartón')) materiales.carton += peso;
+  else if(categoria.includes('Vidrio')) materiales.vidrio += peso;
+  else materiales.otros += peso;
+
+  animarNumero('ptsStat', ptsAntes, totalPoints, 0);
+  animarNumero('kgStat', kgAntes, totalKg, 1);
+  animarNumero('co2Stat', co2Antes, totalCo2, 1);
+
+  const diaSemana = new Date().getDay();
+  kgPorDiaSemana[diaSemana] += peso;
+  localStorage.setItem('yakuloop_semana', JSON.stringify(kgPorDiaSemana));
+
+  actualizarRacha();
+  actualizarNivel();
+  renderRewards();
+  actualizarProgresoReto(categoria);
+
+  // Guardar en historial de escaneos
+  const entrada = {
+    nombre: resultCard.dataset.nombre || categoria,
+    categoria,
+    peso: peso.toFixed(2),
+    pts,
+    co2: co2.toFixed(3),
+    fecha: new Date().toLocaleDateString('es-PE', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }),
+    verificado
+  };
+  historialEscaneosList.unshift(entrada);
+  if(historialEscaneosList.length > 20) historialEscaneosList.pop();
+
+  if(verificado){
+    mostrarToast(`¡+${pts} puntos! Depósito verificado 📍🌱`);
+  } else {
+    mostrarToast(`¡+${pts} puntos! Depósito en revisión 🕐`);
+  }
+
+  resultCard.style.display = 'none';
+  errorCard.style.display = 'none';
+}
+
+/* ---------- RACHA DE DÍAS ---------- */
+function fechaHoyTexto(){
+  const hoy = new Date();
+  return `${hoy.getFullYear()}-${hoy.getMonth()}-${hoy.getDate()}`;
+}
+
+function diasEntreFechas(textoA, textoB){
+  const [yA, mA, dA] = textoA.split('-').map(Number);
+  const [yB, mB, dB] = textoB.split('-').map(Number);
+  const fechaA = new Date(yA, mA, dA);
+  const fechaB = new Date(yB, mB, dB);
+  return Math.round((fechaB - fechaA) / (1000 * 60 * 60 * 24));
+}
+
+function actualizarRacha(){
+  const hoyTexto = fechaHoyTexto();
+
+  if(ultimaFechaEscaneo === hoyTexto) return;
+
+  if(ultimaFechaEscaneo === null){
+    rachaActual = 1;
+  } else {
+    const diff = diasEntreFechas(ultimaFechaEscaneo, hoyTexto);
+    rachaActual = diff === 1 ? rachaActual + 1 : 1;
+  }
+
+  ultimaFechaEscaneo = hoyTexto;
+  localStorage.setItem('yakuloop_racha', rachaActual.toString());
+  localStorage.setItem('yakuloop_ultima_fecha', ultimaFechaEscaneo);
+}
+
+/* ---------- NIVELES ---------- */
+let nivelIdxAnterior = 0;
+
+function actualizarNivel(){
+  let idx = niveles.findIndex(n => totalPoints < n.meta);
+  if(idx === -1) idx = niveles.length - 1;
+
+  const nivelActual = niveles[idx];
+  const metaAnterior = idx === 0 ? 0 : niveles[idx - 1].meta;
+  const progresoEnNivel = totalPoints - metaAnterior;
+  const rangoNivel = nivelActual.meta - metaAnterior;
+  const pct = Math.min(100, (progresoEnNivel / rangoNivel) * 100);
+
+  document.getElementById('levelName').textContent = nivelActual.nombre;
+  document.getElementById('levelPts').textContent = `${totalPoints} / ${nivelActual.meta}`;
+  document.getElementById('levelBar').style.width = pct + "%";
+
+  if(idx > nivelIdxAnterior){
+    lanzarConfeti();
+    mostrarToast(`🎉 ¡Subiste a ${nivelActual.nombre}!`);
+    setTimeout(() => {
+      const compartir = window.confirm(
+        `🎉 ¡Subiste a ${nivelActual.nombre} en YakuLoop!\n\n¿Quieres compartir este logro?`
+      );
+      if(compartir) compartirLogro(`¡Acabo de subir a ${nivelActual.nombre} en YakuLoop! Ya llevo ${totalKg.toFixed(1)} kg reciclados y ${totalCo2.toFixed(1)} kg de CO₂ evitados. 🌱`);
+    }, 1500);
+  }
+  nivelIdxAnterior = idx;
+}
+
+function lanzarConfeti(){
+  const colores = ['#2DD4BF', '#F59E0B', '#1B4D3E', '#FBBF24', '#5EEAD4'];
+  const contenedor = document.querySelector('.phone');
+  if(!contenedor) return;
+
+  for(let i = 0; i < 30; i++){
+    const pieza = document.createElement('div');
+    const color = colores[Math.floor(Math.random() * colores.length)];
+    const izquierda = Math.random() * 100;
+    const retraso = Math.random() * 0.3;
+    const duracion = 1.2 + Math.random() * 0.8;
+    const tamano = 6 + Math.random() * 6;
+    const rotacion = Math.random() * 360;
+
+    pieza.style.cssText = `
+      position:absolute; top:-10px; left:${izquierda}%;
+      width:${tamano}px; height:${tamano}px; background:${color};
+      border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+      transform:rotate(${rotacion}deg);
+      animation:confettiCaida ${duracion}s ease-in ${retraso}s forwards;
+      z-index:1002; pointer-events:none;
+    `;
+    contenedor.appendChild(pieza);
+    setTimeout(() => pieza.remove(), (duracion + retraso) * 1000 + 100);
+  }
+}
+
+function animarNumero(elementId, valorInicial, valorFinal, decimales = 0, sufijo = ''){
+  const el = document.getElementById(elementId);
+  if(!el) return;
+  const duracion = 700;
+  const inicio = performance.now();
+
+  function paso(ahora){
+    const progreso = Math.min(1, (ahora - inicio) / duracion);
+    const facilitado = 1 - Math.pow(1 - progreso, 3);
+    const valorActual = valorInicial + (valorFinal - valorInicial) * facilitado;
+    el.textContent = valorActual.toFixed(decimales) + sufijo;
+    if(progreso < 1){
+      requestAnimationFrame(paso);
+    } else {
+      el.textContent = valorFinal.toFixed(decimales) + sufijo;
+    }
+  }
+  requestAnimationFrame(paso);
+}
+
+/* ---------- RECOMPENSAS ---------- */
+function renderRewards(){
+  const cont = document.getElementById('rewardsRowInicio');
+  cont.innerHTML = '';
+  rewards.forEach(r => {
+    const puedeCanjear = totalPoints >= r.cost;
+    const card = document.createElement('div');
+    card.className = 'reward-card' + (puedeCanjear ? '' : ' locked');
+    card.innerHTML = `
+      <div class="reward-emoji">${r.emoji}</div>
+      <div class="reward-name">${r.name}</div>
+      <div class="reward-cost">${r.cost} pts</div>
+      <button class="reward-btn" ${puedeCanjear ? '' : 'disabled'} onclick="canjearRecompensa('${r.id}')">
+        ${puedeCanjear ? 'Canjear' : 'Bloqueado'}
+      </button>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+function generarCodigoCanje(){
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let codigo = 'YAKU-';
+  for(let i = 0; i < 4; i++){
+    codigo += letras.charAt(Math.floor(Math.random() * letras.length));
+  }
+  return codigo;
+}
+
+function canjearRecompensa(id){
+  const reward = rewards.find(r => r.id === id);
+  if(!reward || totalPoints < reward.cost) return;
+
+  totalPoints -= reward.cost;
+  document.getElementById('ptsStat').textContent = totalPoints.toFixed(0);
+  actualizarNivel();
+  renderRewards();
+
+  const codigo = generarCodigoCanje();
+  canjes.unshift({ ...reward, fecha: new Date().toLocaleDateString('es-PE', { day:'numeric', month:'short' }), codigo });
+  mostrarToast(`Canjeaste: ${reward.name} · Código ${codigo}`);
+}
+
+/* ---------- PÁGINA IMPACTO ---------- */
+function actualizarImpacto(){
+  document.getElementById('impactoCo2').textContent = totalCo2.toFixed(1) + ' kg';
+  document.getElementById('impactoKg').textContent = totalKg.toFixed(1) + ' kg';
+  document.getElementById('impactoArboles').textContent = Math.max(0, Math.round(totalCo2 / 4));
+
+  const total = materiales.plastico + materiales.carton + materiales.vidrio + materiales.otros;
+  const safeTotal = total > 0 ? total : 1;
+
+  document.getElementById('matPlastico').style.width = (materiales.plastico/safeTotal*100) + '%';
+  document.getElementById('matCarton').style.width = (materiales.carton/safeTotal*100) + '%';
+  document.getElementById('matVidrio').style.width = (materiales.vidrio/safeTotal*100) + '%';
+  document.getElementById('matOtros').style.width = (materiales.otros/safeTotal*100) + '%';
+
+  document.getElementById('matPlasticoVal').textContent = materiales.plastico.toFixed(1) + ' kg';
+  document.getElementById('matCartonVal').textContent = materiales.carton.toFixed(1) + ' kg';
+  document.getElementById('matVidrioVal').textContent = materiales.vidrio.toFixed(1) + ' kg';
+  document.getElementById('matOtrosVal').textContent = materiales.otros.toFixed(1) + ' kg';
+
+  renderGraficoSemanal();
+  renderRanking();
+}
+
+function renderGraficoSemanal(){
+  const cont = document.getElementById('graficoSemanal');
+  if(!cont) return;
+
+  const diasLetra = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  const hoyIdx = new Date().getDay();
+  const maxKg = Math.max(0.5, ...kgPorDiaSemana);
+
+  cont.innerHTML = kgPorDiaSemana.map((kg, i) => {
+    const alturaPct = Math.max(4, (kg / maxKg) * 100);
+    const esHoy = i === hoyIdx;
+    const color = esHoy ? 'var(--green-deep)' : 'var(--aqua)';
+    return `
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+        <div style="font-size:9.5px; color:var(--ink-soft); height:12px;">${kg > 0 ? kg.toFixed(1) : ''}</div>
+        <div style="width:100%; height:60px; display:flex; align-items:flex-end;">
+          <div style="width:100%; height:${alturaPct}%; background:${color}; border-radius:5px 5px 2px 2px; transition:height 0.5s ease;"></div>
+        </div>
+        <div style="font-size:10px; font-weight:${esHoy ? 700 : 500}; color:${esHoy ? 'var(--green-deep)' : 'var(--ink-soft)'};">${diasLetra[i]}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ---------- PÁGINA PERFIL ---------- */
+function actualizarPerfil(){
+  document.getElementById('perfilPuntos').textContent = totalPoints.toFixed(0);
+  document.getElementById('perfilKg').textContent = totalKg.toFixed(1) + ' kg';
+  document.getElementById('perfilNivel').textContent = document.getElementById('levelName').textContent;
+
+  renderHistorialEscaneos();
+
+  const cont = document.getElementById('historialCanjes');
+  if(canjes.length === 0){
+    cont.innerHTML = `<div style="font-size:12.5px; color:var(--ink-soft); text-align:center; padding:14px; background:white; border-radius:14px; border:1px solid var(--line);">Aún no has canjeado ninguna recompensa</div>`;
+  } else {
+    cont.innerHTML = canjes.map(c => `
+      <div class="point-list-item">
+        <div class="ico-box">${c.emoji}</div>
+        <div style="flex:1;">
+          <div class="pname">${c.name}</div>
+          <div class="pdist">${c.fecha} · -${c.cost} pts</div>
+        </div>
+        <div style="font-family:monospace; font-size:11px; font-weight:700; color:var(--green-deep); background:var(--aqua-soft); padding:4px 8px; border-radius:8px; flex-shrink:0;">${c.codigo}</div>
+      </div>
+    `).join('');
+  }
+
+  const badgesCont = document.getElementById('perfilBadges');
+  if(rachaActual >= 2){
+    badgesCont.innerHTML = `<span class="badge">🔥 ${rachaActual} días seguidos</span>`;
+  } else {
+    badgesCont.innerHTML = `<span class="badge">🌱 Recién empezando</span>`;
+  }
+
+  const notifGuardadas = localStorage.getItem('yakuloop_notif') === 'on';
+  document.getElementById('toggleNotif').checked = notifGuardadas;
+  pintarToggle(notifGuardadas);
+}
+
+/* ---------- NOTIFICACIONES REALES ---------- */
+function pintarToggle(activo){
+  const slider = document.getElementById('toggleSlider');
+  const knob = document.getElementById('toggleKnob');
+  if(activo){
+    slider.style.background = 'var(--green-deep)';
+    knob.style.transform = 'translateX(18px)';
+  } else {
+    slider.style.background = 'var(--line)';
+    knob.style.transform = 'translateX(0)';
+  }
+}
+
+async function toggleNotificaciones(){
+  const checkbox = document.getElementById('toggleNotif');
+
+  if(checkbox.checked){
+    if(!('Notification' in window)){
+      mostrarToast('Tu navegador no soporta notificaciones.');
+      checkbox.checked = false;
+      return;
+    }
+    const permiso = await Notification.requestPermission();
+    if(permiso === 'granted'){
+      localStorage.setItem('yakuloop_notif', 'on');
+      pintarToggle(true);
+      mostrarToast('Notificaciones activadas');
+      new Notification('YakuLoop', { body: '¡Listo! Te avisaremos de retos y recompensas nuevas.' });
+    } else {
+      checkbox.checked = false;
+      localStorage.setItem('yakuloop_notif', 'off');
+      pintarToggle(false);
+      mostrarToast('Bloqueaste el permiso de notificaciones en tu navegador.');
+    }
+  } else {
+    localStorage.setItem('yakuloop_notif', 'off');
+    pintarToggle(false);
+    mostrarToast('Notificaciones desactivadas');
+  }
+}
+
+/* ---------- CERRAR SESIÓN REAL ---------- */
+function confirmarCerrarSesion(){
+  const confirmar = window.confirm('¿Seguro que quieres cerrar sesión? Se borrará tu progreso guardado en este dispositivo.');
+  if(!confirmar) return;
+
+  localStorage.removeItem('yakuloop_nombre');
+  localStorage.removeItem('yakuloop_email');
+  localStorage.removeItem('yakuloop_distrito');
+  localStorage.removeItem('yakuloop_notif');
+  localStorage.removeItem('yakuloop_racha');
+  localStorage.removeItem('yakuloop_ultima_fecha');
+  localStorage.removeItem('yakuloop_semana');
+  localStorage.removeItem('yakuloop_reto_prog');
+  retoProgreso = 0;
+  chatHistorial = [];
+  historialEscaneosList = [];
+
+  totalPoints = 0;
+  totalKg = 0;
+  totalCo2 = 0;
+  canjes = [];
+  materiales.plastico = 0;
+  materiales.carton = 0;
+  materiales.vidrio = 0;
+  materiales.otros = 0;
+  userLat = null;
+  userLng = null;
+  userEmail = '';
+  rachaActual = 0;
+  ultimaFechaEscaneo = null;
+  kgPorDiaSemana = [0, 0, 0, 0, 0, 0, 0];
+
+  document.getElementById('kgStat').textContent = '0.0';
+  document.getElementById('ptsStat').textContent = '0';
+  document.getElementById('co2Stat').textContent = '0.0';
+
+  irAPagina('inicio');
+  document.getElementById('onboardNombre').value = '';
+  document.getElementById('onboardEmail').value = '';
+  document.getElementById('onboardDistrito').value = '';
+  document.getElementById('onboardOverlay').style.display = 'flex';
+
+  mostrarToast('Sesión cerrada');
+}
+
+/* ---------- RANKING COMUNITARIO ---------- */
+const RANKING_BASE = [
+  { nombre: 'María C.', pts: 480, kg: 18.2 },
+  { nombre: 'José R.', pts: 390, kg: 14.5 },
+  { nombre: 'Lucía T.', pts: 310, kg: 11.8 },
+  { nombre: 'Carlos M.', pts: 240, kg: 9.1 },
+  { nombre: 'Ana V.', pts: 190, kg: 7.3 },
+];
+
+function renderRanking(){
+  const cont = document.getElementById('rankingList');
+  if(!cont) return;
+
+  const primerNombre = userNombre ? userNombre.split(' ')[0] + ' ' + (userNombre.split(' ')[1] || '').charAt(0) + '.' : 'Tú';
+
+  // Insertar usuario real en posición correcta según sus puntos
+  const lista = [...RANKING_BASE, { nombre: primerNombre, pts: totalPoints, kg: totalKg, esUsuario: true }]
+    .sort((a, b) => b.pts - a.pts)
+    .slice(0, 6);
+
+  const medallas = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
+
+  cont.innerHTML = lista.map((p, i) => `
+    <div style="display:flex; align-items:center; gap:12px; background:${p.esUsuario ? 'var(--aqua-soft)' : 'white'};
+      border:1px solid ${p.esUsuario ? 'var(--aqua)' : 'var(--line)'}; border-radius:14px;
+      padding:11px 14px; margin-bottom:8px;">
+      <span style="font-size:18px; flex-shrink:0;">${medallas[i]}</span>
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:13px;">${p.nombre}${p.esUsuario ? ' (tú)' : ''}</div>
+        <div style="font-size:11.5px; color:var(--ink-soft);">${p.kg.toFixed(1)} kg reciclados</div>
+      </div>
+      <div style="font-family:'Fraunces',serif; font-size:17px; font-weight:800; color:var(--green-deep);">${p.pts}</div>
+    </div>
+  `).join('');
+}
+
+/* ---------- HISTORIAL DE ESCANEOS ---------- */
+function renderHistorialEscaneos(){
+  const cont = document.getElementById('historialEscaneos');
+  if(!cont) return;
+
+  if(historialEscaneosList.length === 0){
+    cont.innerHTML = `<div style="font-size:12.5px; color:var(--ink-soft); text-align:center; padding:14px; background:white; border-radius:14px; border:1px solid var(--line);">Aún no has escaneado ningún residuo</div>`;
+    return;
+  }
+
+  const iconos = { 'Plástico':'🧴', 'Papel/Cartón':'📦', 'Vidrio':'🍶', 'Metal':'🥫', 'Orgánico':'🍃', 'Electrónico':'📱', 'No reciclable':'🚫' };
+
+  cont.innerHTML = historialEscaneosList.slice(0, 8).map(e => `
+    <div style="display:flex; align-items:center; gap:10px; background:white; border:1px solid var(--line);
+      border-radius:14px; padding:10px 12px; margin-bottom:8px;">
+      <div style="width:36px; height:36px; border-radius:10px; background:var(--aqua-soft);
+        display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">
+        ${iconos[e.categoria] || '♻️'}
+      </div>
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:12.5px;">${e.nombre}</div>
+        <div style="font-size:11px; color:var(--ink-soft);">${e.fecha} · ${e.peso} kg · ${e.co2} kg CO₂</div>
+      </div>
+      <div style="font-weight:700; font-size:13px; color:var(--amber);">+${e.pts}</div>
+    </div>
+  `).join('');
+}
+
+/* ---------- COMPARTIR LOGRO ---------- */
+function compartirLogro(mensaje){
+  const texto = `${mensaje}\n\n🌱 YakuLoop — Tu reciclaje, tu recompensa\n#YakuLoop #ReciclaLima #QuipuSoft2026`;
+
+  if(navigator.share){
+    navigator.share({ title: 'YakuLoop', text: texto })
+      .catch(() => copiarAlPortapapeles(texto));
+  } else {
+    copiarAlPortapapeles(texto);
+  }
+}
+
+function copiarAlPortapapeles(texto){
+  navigator.clipboard.writeText(texto)
+    .then(() => mostrarToast('¡Logro copiado al portapapeles! Compártelo 🎉'))
+    .catch(() => mostrarToast('No se pudo copiar el texto'));
+}
+</script>
+
+</body>
+</html>
